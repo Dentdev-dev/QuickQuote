@@ -7,4 +7,4 @@ dist/
 *.log
 coverage/
 *.tsbuildinfo
-client/src/generated/prisma/
+server/src/generated/prisma/

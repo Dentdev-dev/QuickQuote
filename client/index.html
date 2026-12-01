@@ -9,6 +9,22 @@
       content="QuickQuote helps service businesses turn customer requests into clear quotes and trackable jobs."
     />
     <title>QuickQuote — From request to job</title>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('quickquote-theme');
+          var theme =
+            saved === 'light' || saved === 'dark'
+              ? saved
+              : window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light';
+          document.documentElement.dataset.theme = theme;
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', theme === 'dark' ? '#0d1321' : '#f5f6fb');
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

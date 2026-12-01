@@ -14,12 +14,15 @@
     "dev:server": "npm run dev --workspace=@quickquote/server",
     "dev:shared": "npm run dev --workspace=@quickquote/shared",
     "build": "npm run build --workspace=@quickquote/shared && npm run build --workspace=@quickquote/server && npm run build --workspace=@quickquote/client",
+    "start": "npm run start --workspace=@quickquote/server",
     "lint": "eslint .",
     "typecheck": "npm run typecheck --workspace=@quickquote/shared && npm run typecheck --workspace=@quickquote/server && npm run typecheck --workspace=@quickquote/client",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "test": "vitest run",
     "db:generate": "npm run db:generate --workspace=@quickquote/server",
-    "db:migrate": "npm run db:migrate --workspace=@quickquote/server"
+    "db:migrate": "npm run db:migrate --workspace=@quickquote/server",
+    "db:migrate:deploy": "npm run db:migrate:deploy --workspace=@quickquote/server"
   },
   "devDependencies": {
     "@eslint/js": "latest",
@@ -28,7 +31,8 @@
     "eslint-plugin-react-hooks": "latest",
     "globals": "latest",
     "prettier": "latest",
-    "typescript-eslint": "latest"
+    "typescript-eslint": "latest",
+    "vitest": "^5.1.2"
   },
   "allowScripts": {
     "esbuild": true,

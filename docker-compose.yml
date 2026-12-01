@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: quickquote-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-quickquote}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-quickquote}
+      POSTGRES_DB: ${POSTGRES_DB:-quickquote}
+    ports:
+      - '${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - quickquote_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-quickquote} -d ${POSTGRES_DB:-quickquote}']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  quickquote_pgdata:

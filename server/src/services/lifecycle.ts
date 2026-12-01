@@ -180,4 +180,5 @@ export function startLifecycleTasks() {
   void runLifecycleTasks();
   const interval = setInterval(() => void runLifecycleTasks(), 60_000);
   interval.unref();
+  return () => clearInterval(interval);
 }

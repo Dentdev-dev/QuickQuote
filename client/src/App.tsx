@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, Route, Routes } from 'react-router'
 import { ThemeProvider, useTheme } from './theme/ThemeProvider'
+import { ErrorBoundary } from './components/ErrorBoundary'
 import './App.css'
 import './flow.css'
 import FlowMotionBackdrop from './components/FlowMotionBackdrop.tsx'
@@ -358,27 +359,29 @@ function LandingPage() {
 function App() {
   return (
     <ThemeProvider>
-      <FlowMotionBackdrop />
-      <Suspense fallback={<main className="customer-loading" role="status"><span className="loading-orbit" />Opening QuickQuote…</main>}>
-        <Routes>
-          <Route path="/" element={<LandingPage />} />
-          <Route path="/register" element={<RegisterPage />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/app" element={<WorkspacePage />} />
-          <Route path="/app/requests" element={<OwnerRequestsPage />} />
-          <Route path="/admin" element={<AdminPage />} />
-          <Route path="/b/:slug" element={<PublicBusinessPage />} />
-          <Route path="/b/:slug/request" element={<CustomerRequestPage />} />
-          <Route path="/customer/sign-up" element={<CustomerAuthPage mode="register" />} />
-          <Route path="/customer/sign-in" element={<CustomerAuthPage mode="login" />} />
-          <Route path="/customer/requests" element={<CustomerRequestsPage />} />
-          <Route path="/customer/estimates" element={<CustomerEstimatesPage />} />
-          <Route path="/customer/estimates/:estimateId" element={<CustomerEstimatesPage />} />
-          <Route path="/estimate/:token" element={<GuestEstimatePage />} />
-          <Route path="/request/:token" element={<GuestRequestPage />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
-      </Suspense>
+      <ErrorBoundary>
+        <FlowMotionBackdrop />
+        <Suspense fallback={<main className="customer-loading" role="status"><span className="loading-orbit" />Opening QuickQuote…</main>}>
+          <Routes>
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/register" element={<RegisterPage />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/app" element={<WorkspacePage />} />
+            <Route path="/app/requests" element={<OwnerRequestsPage />} />
+            <Route path="/admin" element={<AdminPage />} />
+            <Route path="/b/:slug" element={<PublicBusinessPage />} />
+            <Route path="/b/:slug/request" element={<CustomerRequestPage />} />
+            <Route path="/customer/sign-up" element={<CustomerAuthPage mode="register" />} />
+            <Route path="/customer/sign-in" element={<CustomerAuthPage mode="login" />} />
+            <Route path="/customer/requests" element={<CustomerRequestsPage />} />
+            <Route path="/customer/estimates" element={<CustomerEstimatesPage />} />
+            <Route path="/customer/estimates/:estimateId" element={<CustomerEstimatesPage />} />
+            <Route path="/estimate/:token" element={<GuestEstimatePage />} />
+            <Route path="/request/:token" element={<GuestRequestPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </Suspense>
+      </ErrorBoundary>
     </ThemeProvider>
   )
 }
