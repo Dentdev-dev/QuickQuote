@@ -91,12 +91,37 @@ function prismaErrorCode(error: unknown): string | undefined {
 }
 
 function prismaUniqueTargets(error: unknown): string[] {
-  if (typeof error !== 'object' || error === null || !('meta' in error)) return [];
-  const meta = error.meta;
-  if (typeof meta !== 'object' || meta === null || !('target' in meta)) return [];
-  const target = meta.target;
-  if (Array.isArray(target)) return target.filter((field): field is string => typeof field === 'string');
-  return typeof target === 'string' ? [target] : [];
+  const targets: string[] = [];
+  if (typeof error !== 'object' || error === null) return targets;
+
+  if ('message' in error && typeof error.message === 'string') {
+    targets.push(error.message);
+  }
+
+  if ('meta' in error && typeof error.meta === 'object' && error.meta !== null) {
+    const meta = error.meta as Record<string, unknown>;
+    if (Array.isArray(meta.target)) {
+      targets.push(...meta.target.filter((field): field is string => typeof field === 'string'));
+    } else if (typeof meta.target === 'string') {
+      targets.push(meta.target);
+    }
+
+    const driverError = meta.driverAdapterError;
+    if (typeof driverError === 'object' && driverError !== null && 'cause' in driverError) {
+      const cause = (driverError as Record<string, unknown>).cause;
+      if (typeof cause === 'object' && cause !== null && 'constraint' in cause) {
+        const constraint = (cause as Record<string, unknown>).constraint;
+        if (typeof constraint === 'object' && constraint !== null && 'fields' in constraint) {
+          const fields = (constraint as Record<string, unknown>).fields;
+          if (Array.isArray(fields)) {
+            targets.push(...fields.filter((field): field is string => typeof field === 'string'));
+          }
+        }
+      }
+    }
+  }
+
+  return targets;
 }
 
 authRouter.post('/register', registrationLimiter, requireSameOrigin, async (request, response, next) => {
