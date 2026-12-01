@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.cache/
+.env
+.env.*
+!.env.example
+*.log
+coverage/
+*.tsbuildinfo
+client/src/generated/prisma/

@@ -1,0 +1,38 @@
+{
+  "name": "quickquote",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "workspaces": [
+    "client",
+    "server",
+    "shared"
+  ],
+  "scripts": {
+    "dev": "npm run build --workspace=@quickquote/shared && concurrently -k -n shared,api,web -c cyan,green,magenta \"npm:dev:shared\" \"npm:dev:server\" \"npm:dev:client\"",
+    "dev:client": "npm run dev --workspace=@quickquote/client",
+    "dev:server": "npm run dev --workspace=@quickquote/server",
+    "dev:shared": "npm run dev --workspace=@quickquote/shared",
+    "build": "npm run build --workspace=@quickquote/shared && npm run build --workspace=@quickquote/server && npm run build --workspace=@quickquote/client",
+    "lint": "eslint .",
+    "typecheck": "npm run typecheck --workspace=@quickquote/shared && npm run typecheck --workspace=@quickquote/server && npm run typecheck --workspace=@quickquote/client",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:generate": "npm run db:generate --workspace=@quickquote/server",
+    "db:migrate": "npm run db:migrate --workspace=@quickquote/server"
+  },
+  "devDependencies": {
+    "@eslint/js": "latest",
+    "concurrently": "latest",
+    "eslint": "latest",
+    "eslint-plugin-react-hooks": "latest",
+    "globals": "latest",
+    "prettier": "latest",
+    "typescript-eslint": "latest"
+  },
+  "allowScripts": {
+    "esbuild": true,
+    "prisma": true,
+    "@prisma/engines": true
+  }
+}

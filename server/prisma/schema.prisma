@@ -1,0 +1,322 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  fullName     String
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  business     Business?
+  sessions     Session[]
+  notifications Notification[]
+}
+
+model Business {
+  id          String   @id @default(uuid()) @db.Uuid
+  ownerId     String   @unique @db.Uuid
+  name        String
+  slug        String   @unique
+  category    String
+  description String   @default("")
+  phone       String
+  showPhone   Boolean  @default(false)
+  status      BusinessStatus @default(ACTIVE)
+  suspensionReason String?
+  suspendedAt DateTime?
+  city        String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  owner       User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  requests    Request[]
+  complaints  Complaint[]
+  reviews     Review[]
+  payments    Payment[]
+}
+
+model Customer {
+  id           String            @id @default(uuid()) @db.Uuid
+  fullName     String
+  email        String            @unique
+  passwordHash String
+  status       BusinessStatus    @default(ACTIVE)
+  suspensionReason String?
+  suspendedAt  DateTime?
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+  sessions     CustomerSession[]
+  requests     Request[]
+  complaints   Complaint[]
+  reviews      Review[]
+  notifications Notification[]
+}
+
+model CustomerSession {
+  id        String   @id @default(uuid()) @db.Uuid
+  customerId String  @db.Uuid
+  tokenHash String   @unique @db.Char(64)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  customer  Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([customerId, expiresAt])
+}
+
+model Request {
+  id            String        @id @default(uuid()) @db.Uuid
+  reference     String        @unique
+  businessId    String        @db.Uuid
+  customerId    String?       @db.Uuid
+  contactName   String
+  email         String
+  phone         String
+  serviceName   String
+  details       String
+  locationAddress String?
+  preferredDate DateTime?
+  status        RequestStatus @default(NEW)
+  guestTokenHash String?       @unique @db.Char(64)
+  expiresAt     DateTime?
+  reminderSentAt DateTime?
+  archivedAt    DateTime?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  completedAt   DateTime?
+  business      Business      @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  customer      Customer?     @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  estimates     Estimate[]
+  payments      Payment[]
+  complaints    Complaint[]
+  review        Review?
+
+  @@index([businessId, createdAt])
+  @@index([customerId, createdAt])
+}
+
+model Estimate {
+  id                   String         @id @default(uuid()) @db.Uuid
+  requestId            String         @db.Uuid
+  reference            String         @unique
+  total                Decimal        @db.Decimal(12, 2)
+  currency             String         @default("NGN")
+  notes                String         @default("")
+  items                Json
+  status               EstimateStatus @default(SENT)
+  guestTokenHash       String         @unique @db.Char(64)
+  expiresAt            DateTime
+  archivedAt           DateTime?
+  reminderSentAt       DateTime?
+  createdAt            DateTime       @default(now())
+  updatedAt            DateTime       @updatedAt
+  request              Request        @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt, archivedAt])
+  @@index([requestId, createdAt])
+}
+
+model Admin {
+  id           String         @id @default(uuid()) @db.Uuid
+  fullName     String
+  email        String         @unique
+  passwordHash String
+  active       Boolean        @default(true)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  sessions     AdminSession[]
+  audits       AuditLog[]
+  assignments  Complaint[]    @relation("ComplaintAssignee")
+}
+
+model AdminSession {
+  id        String   @id @default(uuid()) @db.Uuid
+  adminId   String   @db.Uuid
+  tokenHash String   @unique @db.Char(64)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  admin     Admin    @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([adminId, expiresAt])
+}
+
+model Complaint {
+  id              String          @id @default(uuid()) @db.Uuid
+  reference       String          @unique
+  businessId      String          @db.Uuid
+  requestId       String?         @db.Uuid
+  customerId      String?         @db.Uuid
+  assignedAdminId String?         @db.Uuid
+  contactName     String
+  email           String
+  category        ComplaintCategory
+  description     String
+  internalNotes   String          @default("")
+  status          ComplaintStatus @default(OPEN)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  resolvedAt      DateTime?
+  business        Business        @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  request         Request?        @relation(fields: [requestId], references: [id], onDelete: SetNull)
+  customer        Customer?       @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  assignedAdmin   Admin?          @relation("ComplaintAssignee", fields: [assignedAdminId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([businessId, createdAt])
+}
+
+model Review {
+  id         String   @id @default(uuid()) @db.Uuid
+  requestId  String   @unique @db.Uuid
+  businessId String   @db.Uuid
+  customerId String?  @db.Uuid
+  rating     Int      @db.SmallInt
+  body       String   @default("")
+  createdAt  DateTime @default(now())
+  request    Request  @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  customer   Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
+
+  @@index([businessId, createdAt])
+}
+
+model Notification {
+  id              String               @id @default(uuid()) @db.Uuid
+  ownerId         String?              @db.Uuid
+  customerId      String?              @db.Uuid
+  emailTo         String?
+  dedupeKey       String               @unique
+  type            NotificationType
+  title           String
+  message         String
+  href            String
+  emailStatus     NotificationEmailStatus @default(PENDING)
+  emailAttempts   Int                  @default(0)
+  lastEmailError  String?
+  lastEmailAttemptAt DateTime?
+  emailNextAttemptAt DateTime?
+  emailedAt       DateTime?
+  readAt          DateTime?
+  createdAt       DateTime             @default(now())
+  owner           User?                @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  customer        Customer?            @relation(fields: [customerId], references: [id], onDelete: SetNull)
+
+  @@index([ownerId, readAt, createdAt])
+  @@index([customerId, readAt, createdAt])
+  @@index([emailStatus, createdAt])
+}
+
+model AuditLog {
+  id          String   @id @default(uuid()) @db.Uuid
+  adminId     String   @db.Uuid
+  action      String
+  targetType  String
+  targetId    String
+  reason      String   @default("")
+  metadata    Json?
+  createdAt   DateTime @default(now())
+  admin       Admin    @relation(fields: [adminId], references: [id], onDelete: Restrict)
+
+  @@index([targetType, targetId, createdAt])
+  @@index([adminId, createdAt])
+}
+
+enum BusinessStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum ComplaintCategory {
+  SERVICE_ISSUE
+  SUSPECTED_FRAUD
+  PAYMENT_DISPUTE
+  SAFETY_CONCERN
+  OTHER
+}
+
+enum ComplaintStatus {
+  OPEN
+  INVESTIGATING
+  RESOLVED
+  DISMISSED
+}
+
+enum NotificationType {
+  NEW_REQUEST
+  REQUEST_REMINDER
+  REQUEST_EXPIRED
+  ESTIMATE_REMINDER
+  ESTIMATE_EXPIRED
+  ESTIMATE_RECEIVED
+  ESTIMATE_DECISION
+  JOB_COMPLETED
+  REVIEW_RECEIVED
+  COMPLAINT_UPDATE
+  BUSINESS_STATUS
+  PAYMENT_RECORDED
+}
+
+enum NotificationEmailStatus {
+  PENDING
+  SENDING
+  SENT
+  FAILED
+  SKIPPED
+}
+
+enum RequestStatus {
+  NEW
+  REVIEWING
+  ESTIMATE_SENT
+  ACCEPTED
+  DECLINED
+  COMPLETED
+  EXPIRED
+}
+
+enum EstimateStatus {
+  SENT
+  ACCEPTED
+  DECLINED
+  EXPIRED
+}
+
+enum PaymentMethod {
+  CASH
+  BANK_TRANSFER
+  CARD
+  OTHER
+}
+
+model Payment {
+  id         String        @id @default(uuid()) @db.Uuid
+  businessId String        @db.Uuid
+  requestId  String        @db.Uuid
+  amount     Decimal       @db.Decimal(12, 2)
+  currency   String        @default("NGN")
+  method     PaymentMethod
+  note       String        @default("")
+  receivedAt DateTime      @default(now())
+  createdAt  DateTime      @default(now())
+  business   Business     @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  request    Request      @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@index([businessId, receivedAt])
+  @@index([requestId, receivedAt])
+}
+
+model Session {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  tokenHash String   @unique @db.Char(64)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+}
